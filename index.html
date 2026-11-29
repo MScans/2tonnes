@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Le point de bascule</title>
+<title>Ensemble, changeons le futur</title>
 <style>
 :root{--bg:#f3ead8;--fg:#1d2b27;--gr:#26403a;--tan:#b98b63;--tl:#ecdccb;--go:#c99700;--ok:#2f8f5b;--bad:#b3402f;--card:#fbf5e8;--line:#d9ccb3}
 @media(prefers-color-scheme:dark){:root{--bg:#141c19;--fg:#e6ede9;--gr:#7fb3a3;--tl:#3a2f26;--card:#1e2926;--line:#34443f}}
@@ -47,7 +47,47 @@ select{font:inherit;padding:6px;border-radius:6px}
 .btnl{display:inline-block;background:var(--go);color:#fff;font-weight:700;padding:10px 14px;border-radius:8px;text-decoration:none}
 .modal{position:fixed;inset:0;background:rgba(20,28,25,.88);z-index:20;display:flex;align-items:center;justify-content:center;gap:28px;padding:14px;flex-wrap:wrap;overflow:auto}
 .modal .imgw{width:min(92vw,520px)}.modal .side{max-width:380px;color:#fff}.modal h2{color:#fff}
-</style></head><body><div class="wrap" id="app"></div>
+
+/* ===== Design v6 : palette des illustrations (crème, forêt, corail, ocre, olive, terre cuite) ===== */
+:root{--bg:#f1e8cc;--fg:#1d2b24;--gr:#2d4034;--tan:#b8784d;--tl:#ecdcb6;--go:#cb921f;--ok:#4f7a3e;--bad:#c4513a;--card:#f8f1dc;--line:#d8c79c;--co:#d5684a;--ol:#556234}
+@media(prefers-color-scheme:dark){:root{--bg:#141c17;--fg:#ece6d2;--gr:#8fb8a0;--tl:#3a2f26;--card:#1e2822;--line:#34443a;--co:#d5684a}}
+body{background:radial-gradient(1100px 420px at 8% -6%,rgba(246,239,216,.9),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(213,104,74,.10),transparent 60%),var(--bg);min-height:100vh}
+.wrap{position:relative;z-index:1}
+h1,h2,h3,.bar b,.big,.chip b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+.box{border:2px solid var(--line);border-radius:16px;box-shadow:5px 5px 0 rgba(45,64,52,.14)}
+button{background:var(--co);border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 0 rgba(0,0,0,.2)}button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+button.alt{box-shadow:none;background:transparent}
+.bar{background:var(--gr);border-radius:16px}
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:16px 22px;color:#f6efdc;background:linear-gradient(90deg,rgba(27,54,41,.95) 0%,rgba(27,54,41,.78) 50%,rgba(27,54,41,.45) 100%),url(assets/paysage-3.webp) center 62%/cover;border:2px solid #1b3629;box-shadow:6px 6px 0 rgba(45,64,52,.22)}
+.hero .ttl{font-size:clamp(1.35rem,2.7vw,2.3rem);text-align:center;margin:0;color:#f6efdc;text-shadow:0 2px 0 rgba(0,0,0,.28);letter-spacing:.01em}
+.room{line-height:1.1}.room small{display:block;opacity:.85}.room b{font-size:2rem;letter-spacing:.2em;color:#fbe9b0}
+.hb{display:flex;gap:10px;align-items:stretch;justify-content:flex-end}.stk{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.stk button{padding:7px 16px;font-size:.88rem;white-space:nowrap;color:#f6efdc}
+button.bigbtn{min-height:88px;padding:0 34px;font-size:1.2rem;border-radius:22px;background:var(--co);color:#fff}
+button.valbtn{background:var(--go);max-width:210px;border-radius:22px;font-size:.95rem;line-height:1.2}
+@media(max-width:980px){.hero{grid-template-columns:1fr;text-align:center}.hb{justify-content:center;flex-wrap:wrap}}
+.steps{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 16px;background:var(--card);border:2px solid var(--line);border-radius:999px;flex-wrap:wrap}
+.stp{display:flex;align-items:center;gap:8px;opacity:.6}.stp i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--gr);font-weight:800;font-family:Georgia,serif}
+.stp span{font-weight:700;line-height:1.1}.stp small{display:block;font-weight:400;opacity:.8}
+.stp.done{opacity:1}.stp.done i{background:var(--ok);border-color:var(--ok);color:#fff}.stp.cur{opacity:1}.stp.cur i{background:var(--co);border-color:var(--co);color:#fff;transform:scale(1.12)}
+.steps u{flex:1;min-width:14px;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+.phs{margin-left:auto;background:var(--go);color:#fff;font-weight:700;padding:5px 16px;border-radius:999px;font-family:Georgia,serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.chip{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:3px 3px 0 rgba(45,64,52,.1)}
+.chip .ib{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;color:#fff;transform:rotate(-4deg)}
+.chip small{display:block;font-size:.72rem;line-height:1.15;opacity:.85}.chip b{display:block;font-size:1.35rem;line-height:1.1}.chip em{display:block;font-size:.75rem;font-style:normal;color:var(--bad);font-weight:700}
+.c{border-radius:14px;border-width:2px}.c .t{font-family:"Iowan Old Style",Georgia,serif;font-size:1.02rem;background:var(--tan)}.c.col .t{background:var(--gr)}
+.c:hover{transform:translateY(-2px);box-shadow:4px 5px 0 rgba(45,64,52,.16)}.c{transition:transform .12s,box-shadow .12s}
+.cost{color:var(--co)}.col .cost{color:var(--gr)}
+.pill{background:var(--tl);border:1px solid var(--line)}
+.meter i{background:linear-gradient(90deg,var(--co),var(--go))}
+.deco{position:fixed;left:0;width:100%;pointer-events:none;z-index:0;mix-blend-mode:multiply;object-fit:cover}
+.deco-bas{bottom:0;max-height:34vh;object-position:center bottom}.deco-haut{top:0;max-height:26vh;object-position:center top;opacity:.8}
+html:not(.has-deco) body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:26vh;pointer-events:none;z-index:0;opacity:.6;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 260' preserveAspectRatio='none'%3E%3Cpath d='M0 150 C180 90 320 130 480 110 C640 90 760 140 940 120 C1120 100 1280 130 1440 105 L1440 260 L0 260Z' fill='%23d2a66e' opacity='.55'/%3E%3Cpath d='M0 190 C200 150 340 185 520 165 C700 145 860 195 1040 175 C1200 160 1330 180 1440 160 L1440 260 L0 260Z' fill='%236b7a3f' opacity='.6'/%3E%3Cg fill='%23b8784d' opacity='.7'%3E%3Crect x='1010' y='150' width='26' height='18'/%3E%3Cpath d='M1006 150 L1023 136 L1040 150Z'/%3E%3Crect x='1050' y='156' width='22' height='15'/%3E%3Cpath d='M1046 156 L1061 144 L1076 156Z'/%3E%3Crect x='980' y='158' width='20' height='14'/%3E%3Cpath d='M976 158 L990 147 L1004 158Z'/%3E%3C/g%3E%3Cpath d='M0 225 C220 195 380 225 560 212 C760 198 940 240 1140 220 C1280 207 1370 222 1440 210 L1440 260 L0 260Z' fill='%232d4034' opacity='.8'/%3E%3Cg fill='%231b3629' opacity='.85'%3E%3Ccircle cx='140' cy='205' r='20'/%3E%3Crect x='137' y='215' width='6' height='20'/%3E%3Ccircle cx='205' cy='214' r='14'/%3E%3Crect x='203' y='221' width='4' height='14'/%3E%3Ccircle cx='1240' cy='200' r='22'/%3E%3Crect x='1237' y='212' width='6' height='24'/%3E%3Ccircle cx='1310' cy='208' r='15'/%3E%3Crect x='1308' y='216' width='4' height='16'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% 100% no-repeat}
+@media(prefers-color-scheme:dark){.deco,html:not(.has-deco) body::after{opacity:.25}}
+.lic{position:relative;z-index:1}
+</style></head><body><img class="deco deco-haut" src="assets/fond-haut.webp" alt="" onload="document.documentElement.classList.add('has-deco')" onerror="this.remove()"><img class="deco deco-bas" src="assets/fond-bas.webp" alt="" onload="document.documentElement.classList.add('has-deco')" onerror="this.remove()"><div class="wrap" id="app"></div>
 <footer class="lic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="11" y="14.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Arial,sans-serif">cc</text></svg><span>© M. Scansetti · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js"></script>
 <script>
@@ -140,7 +180,7 @@ const ctitle=id=>{for(const r in DECKS){const d=find(DECKS[r].col,id);if(d)retur
 const lkm=(d,X)=>{if(!lk(d,X))return'';const m=(d[8]||[]).filter(r=>!reqOk(r,X)).map(r=>Array.isArray(r)?'l’une des cartes '+r.map(x=>'« '+ctitle(x)+' »').join(' ou '):'« '+ctitle(r)+' »');return`<div class="b cn lkm">🔒 Vous n’avez pas choisi ${m.join(' et ')} dans les tours précédents !</div>`};
 const okc=(d,X)=>!X.used.includes(d[0])&&d[3]<=X.left&&!lk(d,X);
 // ----- Empreinte par catégorie (les 5 catégories de nosgestesclimat.fr)
-const KEYS=['tr','se','al','lo','co'],KL={tr:'Transport',se:'Services sociétaux',al:'Alimentation',lo:'Logement',co:'Consommation'},KC={tr:'#2f4bb8',se:'#7b2aa8',al:'#b0451a',lo:'#2f8f5b',co:'#c99700'};
+const KEYS=['tr','se','al','lo','co'],KL={tr:'Transport',se:'Services sociétaux',al:'Alimentation',lo:'Logement',co:'Consommation'},KC={tr:'#4f7f86',se:'#7a5a73',al:'#d5684a',lo:'#556234',co:'#cb921f'};
 // repères indicatifs (ordres de grandeur arrondis, à ajuster) : moyenne française = 8,2 t ; moyenne mondiale = 6,4 t
 const FRC={tr:2.6,se:1.5,al:1.8,lo:1.3,co:1.0},WLC={tr:1.0,se:.8,al:2.0,lo:1.3,co:1.3};
 const KW0={40:{lo:.5,tr:.2,co:.3},55:{lo:.5,tr:.2,co:.3},56:{lo:.5,tr:.2,co:.3},53:{lo:.4,co:.6},54:{lo:1},41:{co:1},57:{tr:.25,al:.25,lo:.25,co:.25},58:{tr:.25,al:.25,lo:.25,co:.25}};
@@ -285,7 +325,7 @@ function stackChart(cs){
   const W=560,H=300,L=34,B=40,top=20,n=cs.length,sl=(W-L-8)/n,bw=Math.min(52,sl*.7),mx=Math.max(FR+.6,...cs.map(c=>tot(c.v))),Y=v=>top+(H-top-B)*(1-v/mx),X=i=>L+(i+.5)*sl;
   return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Empreinte carbone par catégorie">
   ${[0,2,4,6,8].filter(v=>v<=mx).map(v=>`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text><line x1="${L}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#8883" />`).join('')}
-  <line x1="${L}" x2="${W-8}" y1="${Y(TARGET)}" y2="${Y(TARGET)}" stroke="#2f8f5b" stroke-width="2" stroke-dasharray="5 4"/><text x="${L+4}" y="${Y(TARGET)-4}" fill="#2f8f5b">Objectif ${TARGET} t</text>
+  <line x1="${L}" x2="${W-8}" y1="${Y(TARGET)}" y2="${Y(TARGET)}" stroke="#4f7a3e" stroke-width="2" stroke-dasharray="5 4"/><text x="${L+4}" y="${Y(TARGET)-4}" fill="#4f7a3e">Objectif ${TARGET} t</text>
   ${cs.map((c,i)=>{let acc=0;return KEYS.map(k=>{const v=c.v[k]||0,y1=Y(acc+v),h=Y(acc)-y1;acc+=v;return`<rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(0,h)}" fill="${KC[k]}" ${c.e?`fill-opacity=".35" stroke="${KC[k]}" stroke-width="1.5" stroke-dasharray="3 2"`:`opacity="${c.x?.55:1}"`}/>`}).join('')+`<text x="${X(i)}" y="${Y(acc)-4}" text-anchor="middle" font-weight="700">${n1(acc)}</text><text x="${X(i)}" y="${H-B+16}" text-anchor="middle">${esc(c.l)}</text>`}).join('')}
   </svg>`}
 const legend=()=>`<div class="leg">${KEYS.map(k=>`<span><i style="background:${KC[k]}"></i>${KL[k]}</span>`).join('')}</div>`;
@@ -305,13 +345,20 @@ function card(d,type,extra,att,note,X0){const XX=X0||S||{used:[]};
   return`<button class="c ${type} ${extra||''}" ${att||''}>${art(d[0])}<div class="t">${esc(d[1])}</div><div class="b">${esc(d[2])}</div>${d[7]?`<div class="b cn">🔒 ${esc(d[7])}</div>`:''}${lkm(d,XX)}
   <div class="f"><span class="cost">${type==='col'?eu(d[3]):'♥'.repeat(d[3])}</span><span>${type==='ind'?[d[6]?'influence':'',d[5]?'rejouable':''].filter(Boolean).join(' · '):(lk(d,XX)?'verrouillée':'')}${note||''}</span></div>${att?`<div class="det" data-info="${d[0]}">Voir les détails</div>`:''}</button>`;
 }
+const ICO={team:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.7 6 5.5"/>',gov:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',flag:'<path d="M5 21V4M5 5h13l-2.5 4 2.5 4H5"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',coin:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',mega:'<path d="M4 10v4h3l8 4V6L7 10H4zM18 9c1.5 1 1.5 5 0 6M7 14l1 5h3"/>'};
+const ico=n=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
 function T(){
   const ids=Object.keys(S.st),st=actS(S),a=avg(),ok=st.filter(s=>s.fp<=TARGET).length,ph=S.phase,Q=x=>troot.querySelector(x);
   const label={resume:'Reprendre la partie',lobby:'Démarrer le jeu',ind:'Clore les choix individuels',pres:'Passer au débat',col:'Terminer le débat',bilan:'Tour suivant',fin:'Partie terminée'}[ph];
   const url=location.href.split('#')[0].split('?')[0];
-  const bar=`<div class="bar"><div><b style="font-size:1.2rem;letter-spacing:0">Le point de bascule</b></div><div><small>Code de la salle</small><br><b>${S.room}</b>${(ph==='lobby'||ph==='resume')?' <button class="alt" id="nr" title="Nouveau code">↻</button>':''}</div>
-  <div>${ph==='col'&&leader()?`<button id="vd">Valider « ${esc(find(cols(S),leader())[1])} »</button> `:''}<button id="nx" ${ph==='fin'||(ph==='lobby'&&!ids.length)?'disabled':''}>${label}</button> ${ph==='col'?'<button class="alt" id="cu">Carte maison</button> ':''}${ph!=='lobby'||ids.length?'<button class="alt" id="ex">Exporter</button> ':''}${ph==='lobby'&&!ids.length?'<button class="alt" id="im">Reprendre une partie</button><input type="file" id="imp" accept=".json" hidden> ':''}<button class="alt" id="rs">Nouvelle partie</button></div></div>`;
-  const mini=`<p class="mini">Classe <b>${n1(a)} t</b> · France ${n1(FR)} t · Monde ${n1(WORLD)} t · Objectif ${TARGET} t · Adhésion ${Math.round(S.adopt*100)} % · Budget du tour <b>${eu(S.budget||BUD0)}</b>${ph==='col'?` · restant <b>${eu(S.left)}</b>`:''} · Influence cumulée ${Math.round((S.infI||0)/ROUNDS*100)} %</p>`;
+  const nxl=`<button id="nx" class="bigbtn" ${ph==='fin'||(ph==='lobby'&&!ids.length)?'disabled':''}>${label}</button>`,
+    stk=(ph!=='lobby'||ids.length?'<button class="alt" id="ex">Exporter</button>':'<button class="alt" id="im">Reprendre une partie</button><input type="file" id="imp" accept=".json" hidden>')+'<button class="alt" id="rs">Nouvelle partie</button>';
+  const bar=`<div class="bar hero"><div class="room"><small>Code de la salle</small><b>${S.room}</b>${(ph==='lobby'||ph==='resume')?' <button class="alt" id="nr" title="Nouveau code">↻</button>':''}</div><h1 class="ttl">Ensemble, changeons le futur</h1><div class="hb">${ph==='col'&&leader()?`<button id="vd" class="valbtn">Valider « ${esc(find(cols(S),leader())[1])} »</button>`:''}${nxl}<div class="stk">${stk}</div></div></div>`;
+  const PL={lobby:'En attente des élèves',resume:'Reprise de la partie',ind:'Choix individuels',pres:'Présentation des cartes',col:'Débat collectif',bilan:'Bilan du tour',fin:'Bilan final'};
+  const steps=`<div class="steps">${[1,2,3,4].map(r=>`<div class="stp ${(S.round>r||ph==='fin')?'done':''} ${(S.round===r&&ph!=='fin')?'cur':''}"><i>${r}</i><span>Tour ${r}<small>${YEARS[2*r-2]} – ${YEARS[2*r-1]}</small></span></div>`).join('<u></u>')}<div class="phs">${PL[ph]||''}</div></div>`;
+  const apub=st.length?st.reduce((x,y)=>x+y.pub,0)/st.length:PUB,chip=(i,c,l,v,sub)=>`<div class="chip"><span class="ib" style="background:${c}">${ico(i)}</span><div><small>${l}</small><b>${v}</b>${sub?`<em>${sub}</em>`:''}</div></div>`;
+  const stats=`<div class="stats">`+chip('team','#2d4034','Empreinte carbone moyenne de la classe',n1(a)+' t CO₂e')+chip('gov','#7a5a73','Services sociétaux · émissions carbone moy.',n1(apub)+' t CO₂e')+chip('flag','#4f7f86','France · empreinte moyenne',n1(FR)+' t')+chip('globe','#556234','Monde · empreinte moyenne',n1(WORLD)+' t')+chip('target','#4f7a3e','Objectif 2050',TARGET+' t')+chip('heart','#d5684a','Adhésion sociale',Math.round(S.adopt*100)+' %')+chip('coin','#cb921f','Budget du tour',eu(S.budget||BUD0),ph==='col'?'restant '+eu(S.left):'')+chip('mega','#b8784d','Influence cumulée',Math.round((S.infI||0)/ROUNDS*100)+' %')+`</div>`;
+  const mini='';
   let main='';
   if(ph==='resume')main=`<div class="box" style="margin-top:14px"><h2>Reprise de la partie — tour ${S.round}</h2><p>Les élèves saisissent le code <b>${S.room}</b>, puis retrouvent leur nom (ou jouent comme clone d’un camarade). Quand tout le monde est là, clique sur « Reprendre la partie » : les noms non réclamés passent en <b>pilote automatique</b> (profil moyen de la classe) et pourront être repris plus tard.</p><p>${ids.filter(i=>S.st[i].claimed).length} / ${ids.length} élèves de la séance précédente connectés</p>${ids.map(i=>`<span class="pill" ${S.st[i].claimed?`data-rel="${i}" title="Cliquer pour libérer ce nom"`:''}>${S.st[i].claimed?'✔ ':'○ '}${esc(S.st[i].name)}${S.st[i].clone?' (clone)':''}</span>`).join('')}</div>${mini}`;
   else if(ph==='pres')main=`<div class="box" style="margin-top:14px"><h2>Les élèves parcourent toutes les cartes sur leur téléphone — <span id="tm"></span></h2><p><label>Durée <input id="dur" type="number" min="0.5" step="0.5" value="${S.dur/60}" style="width:80px;display:inline-block;margin:0"> min</label> <button class="alt" id="rt">Relancer le chrono</button></p><p class="who">Chaque élève peut faire défiler les cartes et ouvrir leurs données.</p></div><div class="box" style="margin-top:14px"><h2>Cartes du tour — clique sur une carte pour projeter ses données</h2><div class="cards big">${cols(S).map(d=>`<div class="c col" data-card="${d[0]}">${art(d[0])}<div class="t">${esc(d[1])}</div><div class="b">${esc(d[2])}</div><div class="f"><span class="cost">${eu(d[3])}</span><span>${lk(d,S)?'verrouillée':''}</span></div>${d[7]?`<div class="b cn">🔒 ${esc(d[7])}</div>`:''}${lkm(d,S)}</div>`).join('')}</div></div>${mini}`;
@@ -324,10 +371,10 @@ function T(){
     if(ph==='bilan'||ph==='fin'){const ad=S.adopted||[],by={};ad.forEach(x=>(by[x.r]=by[x.r]||[]).push(x.t));
       side=`<h2>${ph==='fin'?'Bilan final':'Bilan du tour '+S.round}</h2><p><b>Empreinte actuelle de la classe (${lab(S.hist.length-1)})</b></p>${stackChart([{l:'Classe',v:avgc()},...refCols])}${legend()}<p style="margin-top:10px"><b>Mesures collectives adoptées depuis le début (${ad.length})</b></p>`+(ad.length?Object.keys(by).map(r=>`<p class="who">Manche ${r}</p>`+by[r].map(t=>`<p>✔ ${esc(t)}</p>`).join('')).join(''):'<p>Aucune.</p>')+
       (ph==='fin'?`<p class="big ${a<=TARGET?'win':'lose'}">${a<=TARGET?'La classe atteint 2 t !':'Moyenne de classe : '+n1(a)+' t'}</p><p>${ok} / ${st.length} élèves sous 2 t. ${a<=TARGET&&ok==st.length?'<b class="win">Double victoire !</b>':''}</p>`:'')}
-    main=`<div class="grid"><div class="box"><div id="sh"></div><div class="kpi"><div><small>Moyenne de la classe</small><strong>${n1(a)} t</strong></div><div><small>Élèves sous ${TARGET} t</small><strong>${ok} / ${st.length}</strong></div><div><small>Tour</small><strong>${S.round||'—'} / ${ROUNDS}</strong></div><div><small>Adhésion sociale</small><strong>${Math.round(S.adopt*100)} %</strong></div><div><small>Services sociétaux (moy.)</small><strong>${n1(st.length?st.reduce((x,s)=>x+s.pub,0)/st.length:PUB)} t</strong></div></div>${chart(S.hist.length?S.hist:[a],st)}</div><div class="box">${side}</div></div>${evoBox()}`}
+    main=`<div class="grid"><div class="box"><div id="sh"></div>${chart(S.hist.length?S.hist:[a],st)}</div><div class="box">${side}</div></div>${evoBox()}`}
   const vc=view&&['pres','col'].includes(ph)&&find(cols(S),view);
   const modal=vc?`<div class="modal"><div class="imgw">${back(view)}</div><div class="side"><h2>${esc(vc[1])}</h2><p>${esc(vc[2])}</p><p><b>${eu(vc[3])}</b></p>${vc[7]?`<p>🔒 ${esc(vc[7])}</p>`:''}${lkm(vc,S)}${ph==='col'&&okc(vc,S)?'<p><button id="mv">Valider cette carte</button></p>':''}<p><button class="alt" id="mc" style="color:#fff">Fermer</button></p></div></div>`:'';
-  troot.innerHTML=bar+main+modal;
+  troot.innerHTML=bar+steps+stats+main+modal;
   const sh=Q('#sh');if(sh){const sc=scene();sh.replaceWith(sc);const k=stageOf(S);[...sc.querySelectorAll('img')].forEach((e,i)=>e.classList.toggle('on',i===k))}
   Q('#nx').onclick=next;const nr=Q('#nr');if(nr)nr.onclick=changeRoom;troot.querySelectorAll('[data-rel]').forEach(x=>x.onclick=()=>{const o=S.st[x.dataset.rel];if(o&&confirm('Libérer le nom « '+o.name+' » ?')){o.claimed=false;o.on=false;delete o.tok;bcast()}});Q('#rs').onclick=()=>{if(TEST){location.reload();return}if(confirm('Effacer la partie en cours ?')){newGame();bus=mkT();bcast()}};
   const cu=Q('#cu');if(cu)cu.onclick=()=>{const n=prompt('Nom de la carte proposée par la classe ?');if(!n)return;const c=parseFloat((prompt('Coût en Md€ ?','1')||'').replace(',','.')),e=parseFloat((prompt('Effet en tCO2e par personne ?','0.1')||'').replace(',','.'));if(!(c>0)||!(e>=0))return;S.custom.push([1000*S.round+900+S.custom.length,n,'Carte proposée par la classe',c,e,0]);bcast()};
@@ -344,7 +391,7 @@ function T(){
 // ===== Élève : une instance par élève (plusieurs sur la même page en mode test)
 function q(k){return new URLSearchParams(location.search).get(k)}
 function mkStudent(root,pre){
-  let sb,P,me=pre||null,sel=[],key='',room='',showNew=0,declined=0,tab='v',info=0,lastJ='',lastRx=0,pickId='',cloneSrc='',netBad=0;const R=s=>root.querySelector(s);
+  let sb,P,me=pre||null,sel=[],key='',room='',showNew=0,declined=0,tab='v',info=0,lastJ='',lastRx=0,pickId='',cloneSrc='',closeMode=0,netBad=0;const R=s=>root.querySelector(s);
   const sendJoin=()=>sb.send({t:'join',id:me.id,name:me.name,fp:me.fp,c:me.c,tok:me.tok});
   const onRdy=()=>{if(sb)sb.send({t:'hello'})}; // on demande d'abord l'état : le (re)join se décide ensuite selon la partie (reprise : liste des noms)
   function onS(m){
@@ -354,7 +401,7 @@ function mkStudent(root,pre){
     St();
   }
   function St(){
-const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="ban" src="assets/paysage-1.webp" alt="" style="height:120px;margin:0 0 10px"><h1>Le point de bascule</h1><p><a class="btnl" href="https://nosgestesclimat.fr" target="_blank" rel="noopener">Calculer mon empreinte carbone</a></p>',old=JSON.parse(localStorage.getItem('t2-me')||'null');
+const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="ban" src="assets/paysage-1.webp" alt="" style="height:120px;margin:0 0 10px"><h1>Ensemble, changeons le futur</h1><p><a class="btnl" href="https://nosgestesclimat.fr" target="_blank" rel="noopener">Calculer mon empreinte carbone</a></p>',old=JSON.parse(localStorage.getItem('t2-me')||'null');
     if(!me){
       if(!sb){
         if(old&&!declined){root.innerHTML=`${HD}<p>Tu étais <b>${esc(old.name)}</b> dans la salle <b>${esc(old.room)}</b>.</p><button id="rp">Reprendre</button> <button class="alt" id="ch" style="color:var(--fg)">Changer de salle</button></div>`;
@@ -372,9 +419,13 @@ const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="
           root.innerHTML=`${HD}<p><b>${esc(x.name)}</b>${x.claimed?' — ce nom est déjà pris.':''}</p>${x.claimed?'':'<p><button id="pme">C’est moi</button></p>'}<p><button id="pcl" class="alt" style="color:var(--fg)">Devenir son clone</button></p><p><button class="alt" id="pbk" style="color:var(--fg)">Retour</button></p></div>`;
           const pme=R('#pme');if(pme)pme.onclick=()=>{me={id:pickId,name:x.name,fp:x.fp,c:x.c0||x.c,tok:rid(8)};localStorage.setItem('t2-me',JSON.stringify({...me,room}));sb.send({t:'claim',id:pickId,tok:me.tok});pickId='';St()};
           R('#pcl').onclick=()=>{cloneSrc=pickId;pickId='';St()};R('#pbk').onclick=()=>{pickId='';St()};return}
-        root.innerHTML=`${HD}<p><b>Absent·e à la dernière séance ?</b> Clique sur le nom d’un camarade : tu pourras jouer comme son clone. Sinon, retrouve ton nom dans la liste.</p><h2>Joueurs de la séance précédente</h2>`+sv.map(([i,x])=>`<button data-pk="${i}" style="display:block;width:100%;margin:4px 0;${x.claimed?'opacity:.4':''}">${esc(x.name)}${x.claimed?' (déjà pris)':''}</button>`).join('')+`<p><button class="alt" id="nw" style="color:var(--fg)">Je suis nouveau / nouvelle</button></p><p class="who">Nouveau·elle : tu saisis ton empreinte et tu es mis·e à niveau avec les choix moyens de la classe.</p></div>`;
+        if(closeMode){
+          root.innerHTML=`${HD}<h2>Quel camarade te ressemble le plus ?</h2><p>Choisis l’élève dont le mode de vie (transports, alimentation, logement…) est le plus proche du tien : tu joueras comme son clone.</p>`+sv.map(([i,x])=>{const c=x.c0||x.c,top=KEYS.reduce((m,k)=>c[k]>c[m]?k:m,'tr');return`<button data-cl="${i}" style="display:block;width:100%;margin:4px 0;text-align:left">${esc(x.name)} <small>· ${n1(KEYS.reduce((m,k)=>m+c[k],0))} t au départ · surtout ${KL[top].toLowerCase()}</small></button>`}).join('')+`<p><button id="cz" class="alt" style="color:var(--fg);display:block;width:100%;margin-top:12px">✏️ Tu connais ton empreinte carbone ? Crée ton profil de zéro !</button></p><p><button class="alt" id="cbk2" style="color:var(--fg)">Retour</button></p></div>`;
+          root.querySelectorAll('[data-cl]').forEach(x=>x.onclick=()=>{cloneSrc=x.dataset.cl;closeMode=0;St()});
+          R('#cz').onclick=()=>{closeMode=0;showNew=1;St()};R('#cbk2').onclick=()=>{closeMode=0;St()};return}
+        root.innerHTML=`${HD}<p><button id="np" style="width:100%;font-size:1.05rem;padding:14px">Je n’ai pas de profil</button></p><p class="who">Tu n’étais pas là aux séances précédentes ? Choisis le camarade qui te ressemble le plus et joue comme son clone.</p><h2>Tu étais là ? Retrouve ton nom</h2>`+sv.map(([i,x])=>`<button data-pk="${i}" style="display:block;width:100%;margin:4px 0;${x.claimed?'opacity:.4':''}">${esc(x.name)}${x.claimed?' (déjà pris)':''}</button>`).join('')+`</div>`;
         root.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{pickId=x.dataset.pk;St()});
-        R('#nw').onclick=()=>{showNew=1;St()};return}
+        R('#np').onclick=()=>{closeMode=1;St()};return}
       root.innerHTML=`${HD}<p>Choisis un pseudo (pas de nom réel) et recopie ton résultat, <b>ligne par ligne</b>, en tonnes de CO₂e par an (813 kg = 0,813).</p><label>Pseudo<input id="jn" maxlength="16"></label>${KEYS.map(k=>`<label>${KL[k]}<input id="j_${k}" class="jc" type="text" inputmode="decimal" placeholder="ex. ${n1(FRC[k])}"></label>`).join('')}<p>Total : <b id="jt">0,0</b> t CO₂e par an</p><button id="jb">Rejoindre</button></div>`;
       const pv=k=>parseFloat((R('#j_'+k).value||'').replace(',','.')),upd=()=>{R('#jt').textContent=n1(KEYS.reduce((a,k)=>a+(pv(k)||0),0))};root.querySelectorAll('.jc').forEach(x=>x.oninput=upd);
       R('#jb').onclick=()=>{const name=R('#jn').value.trim(),c={};if(!name){alert('Choisis un pseudo.');return}for(const k of KEYS){const v=pv(k);if(!(v>=0&&v<=30)){alert('Indique « '+KL[k]+' » en tonnes (0 si rien).');return}c[k]=r2b(v)}const fp=r2b(KEYS.reduce((a,k)=>a+c[k],0));if(!(fp>=1&&fp<=40)){alert('Le total doit être compris entre 1 et 40 tonnes.');return}me={id:rid(8),name,fp,c};localStorage.setItem('t2-me',JSON.stringify({...me,room}));sendJoin();St()};return}
