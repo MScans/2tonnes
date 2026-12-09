@@ -3,6 +3,11 @@
 ## Cœurs (choix individuels)
 8 cœurs par tour individuel, les cœurs non dépensés sont reportés sans plafond.
 
+## Bonus d'influence et tutoriel
+- Bonus d'influence : le professeur clique sur « Bonus d'influence », sélectionne les élèves qui ont bien argumenté et valide : +1 cœur chacun (utilisable immédiatement), avec animation sur l'écran du professeur et sur le téléphone de l'élève.
+- Le débat ne se clôt jamais tout seul : le professeur clique sur « Terminer le débat ».
+- Un tutoriel de 7 diapositives, piloté par le professeur, s'affiche avant le premier tour.
+
 ## Budget collectif (Md€)
 B = arrondi au 0,5 le plus proche de C × (45 % + 25 % × P)
 - C = coût total des cartes collectives du tour (6,0 · 5,0 · 6,0 · 8,5).
