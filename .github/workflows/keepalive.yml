@@ -2,7 +2,7 @@ name: keepalive-supabase
 on:
   schedule:
     - cron: '17 6 */3 * *'   # tous les 3 jours à 06:17 UTC
-  workflow_dispatch:          # bouton « Run workflow » pour tester à la main 
+  workflow_dispatch:          # bouton « Run workflow » pour tester à la main
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -12,4 +12,10 @@ jobs:
         run: |
           URL=$(jq -r .supabaseUrl config.json)
           KEY=$(jq -r .supabaseKey config.json)
-          curl -fsS "$URL/rest/v1/keepalive?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+          # La clé « publishable » (sb_publishable_...) se met UNIQUEMENT dans l'en-tête apikey (pas dans Authorization : ce n'est pas un JWT)
+          CODE=$(curl -sS -o resp.txt -w "%{http_code}" "$URL/rest/v1/keepalive?select=id&limit=1" -H "apikey: $KEY")
+          echo "HTTP $CODE"; cat resp.txt; echo
+          case "$CODE" in
+            2*) echo "Supabase répond : OK" ;;
+            *) echo "::error::Supabase a répondu HTTP $CODE (404 : table keepalive absente, exécuter supabase-keepalive.sql ; 401 ou 403 : problème de clé dans config.json)"; exit 1 ;;
+          esac
