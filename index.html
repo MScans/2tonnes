@@ -336,6 +336,13 @@ function importGame(o){
   bus=mkT();bcast();
 }
 function leader(){const t=tally();let best=0,id=0,tie=false;cols(S).forEach(d=>{const n=(t[d[0]]||[]).length;if(!n||!okc(d,S))return;if(n>best){best=n;id=d[0];tie=false}else if(n===best)tie=true});return tie?0:id}
+function okClose(){
+  if(S.phase!=='col')return true;
+  const none=!(S.adopted||[]).some(a=>a.r===S.round),rest=cols(S).some(d=>okc(d,S));
+  if(!none&&!rest)return true;
+  const w=[];if(none)w.push('aucune carte n’a été validée');if(rest)w.push('il reste du budget ('+eu(S.left)+')');
+  return confirm('Attention : '+w.join(' et ')+'.\n\nOK = terminer le débat quand même\nAnnuler = revenir au débat');
+}
 function next(){view=0;
   const ids=Object.keys(S.st),D={...(DECKS[S.round]||{}),ind:indOf(S.round)};
   if(S.phase==='lobby'&&ids.length){S.phase='tuto';S.tuto=0}
@@ -578,7 +585,7 @@ function T(){
   troot.innerHTML=bar+steps+stats+done+main+modal+bnm;
   Q('#join').onclick=()=>{invOpen=true;inv()};inv();
   const sh=Q('#sh');if(sh){const sc=scene();sh.replaceWith(sc);const k=stageOf(S);[...sc.querySelectorAll('img')].forEach((e,i)=>e.classList.toggle('on',i===k))}
-  Q('#nx').onclick=next;const bn0=Q('#bn');if(bn0)bn0.onclick=()=>{bnOpen=true;bnSel=[];T()};troot.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{const i=x.dataset.bn;bnSel=bnSel.includes(i)?bnSel.filter(y=>y!==i):[...bnSel,i];T()});const bv0=Q('#bnv');if(bv0)bv0.onclick=giveBonus;const bc0=Q('#bnc');if(bc0)bc0.onclick=()=>{bnOpen=false;T()};const tp0=Q('#tp');if(tp0)tp0.onclick=()=>{S.tuto=Math.max(0,(S.tuto||0)-1);bcast()};const tn0=Q('#tn');if(tn0)tn0.onclick=()=>{S.tuto=Math.min(TUTO.length-1,(S.tuto||0)+1);bcast()};const nr=Q('#nr');if(nr)nr.onclick=changeRoom;troot.querySelectorAll('[data-rel]').forEach(x=>x.onclick=()=>{const o=S.st[x.dataset.rel];if(o&&confirm('Libérer le nom « '+o.name+' » ?')){o.claimed=false;o.on=false;delete o.tok;bcast()}});Q('#rs').onclick=()=>{if(TEST){location.reload();return}if(confirm('Effacer la partie en cours ?')){newGame();bus=mkT();bcast()}};
+  Q('#nx').onclick=()=>{if(okClose())next()};const bn0=Q('#bn');if(bn0)bn0.onclick=()=>{bnOpen=true;bnSel=[];T()};troot.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{const i=x.dataset.bn;bnSel=bnSel.includes(i)?bnSel.filter(y=>y!==i):[...bnSel,i];T()});const bv0=Q('#bnv');if(bv0)bv0.onclick=giveBonus;const bc0=Q('#bnc');if(bc0)bc0.onclick=()=>{bnOpen=false;T()};const tp0=Q('#tp');if(tp0)tp0.onclick=()=>{S.tuto=Math.max(0,(S.tuto||0)-1);bcast()};const tn0=Q('#tn');if(tn0)tn0.onclick=()=>{S.tuto=Math.min(TUTO.length-1,(S.tuto||0)+1);bcast()};const nr=Q('#nr');if(nr)nr.onclick=changeRoom;troot.querySelectorAll('[data-rel]').forEach(x=>x.onclick=()=>{const o=S.st[x.dataset.rel];if(o&&confirm('Libérer le nom « '+o.name+' » ?')){o.claimed=false;o.on=false;delete o.tok;bcast()}});Q('#rs').onclick=()=>{if(TEST){location.reload();return}if(confirm('Effacer la partie en cours ?')){newGame();bus=mkT();bcast()}};
   const cu=Q('#cu');if(cu)cu.onclick=()=>{const n=prompt('Nom de la carte proposée par la classe ?');if(!n)return;const c=parseFloat((prompt('Coût en Md€ ?','1')||'').replace(',','.')),e=parseFloat((prompt('Effet en tCO2e par personne ?','0.1')||'').replace(',','.'));if(!(c>0)||!(e>=0))return;S.custom.push([1000*S.round+900+S.custom.length,n,'Carte proposée par la classe',c,e,0]);bcast()};
   const vd=Q('#vd');if(vd)vd.onclick=()=>validate(leader());
   const ex=Q('#ex');if(ex)ex.onclick=exportGame;
@@ -642,7 +649,7 @@ const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="
       R('#me2').onclick=()=>{me=null;localStorage.removeItem('t2-me');St()};return}
     const mine=P.st[me.id]||{fp:me.fp,c:me.c,picks:[],used:[]},AV=avail(mine),D={...(DECKS[P.round]||DECKS[1]),ind:indOf(P.round)},head=`<div class="bar"><div><b>${esc(me.name)}</b><br><small>Mon empreinte</small> <b>${n1(mine.fp)} t</b><br><small>dont services sociétaux ${n1(mine.pub??me.fp*.18)} t, réductibles seulement par les mesures collectives</small></div><div><small>Classe</small> <b>${n1(P.hist.length?P.hist[P.hist.length-1]:me.fp)} t</b> · <small>objectif ${TARGET} t</small></div></div>`;
     let body='';
-    if(['lobby','resume','tuto'].includes(P.phase))body=`<div class="box" style="padding:0;overflow:hidden"><img src="assets/attente.webp" alt="" style="display:block;width:100%"></div><div class="box tbox" style="margin-top:12px"><p class="who">En attendant le début de la partie, découvre les règles à ton rythme (${tut+1} / ${TUTO.length}).</p>${tutoSlide(tut)}<p><button class="alt" data-a="tut" data-d="-1" style="color:var(--fg)" ${tut?'':'disabled'}>◀ Précédent</button> <button data-a="tut" data-d="1" ${tut<TUTO.length-1?'':'disabled'}>Suivant ▶</button></p></div>`;
+    if(['lobby','resume','tuto'].includes(P.phase))body=`<div class="box tbox" style="margin-bottom:12px"><p class="who">En attendant le début de la partie, découvre les règles à ton rythme (${tut+1} / ${TUTO.length}).</p>${tutoSlide(tut)}<p><button class="alt" data-a="tut" data-d="-1" style="color:var(--fg)" ${tut?'':'disabled'}>◀ Précédent</button> <button data-a="tut" data-d="1" ${tut<TUTO.length-1?'':'disabled'}>Suivant ▶</button></p></div><div class="box" style="padding:0;overflow:hidden"><img src="assets/attente.webp" alt="" style="display:block;width:100%"></div>`;
     if(P.phase==='ind'){const spent=sel.reduce((a,c)=>a+find(D.ind,c)[3],0);
       body=`<div class="box"><h2>Mes choix individuels — ${AV-spent} ♥ restants</h2><p class="who">${AV} ♥ ce tour (${HEARTS}${AV>HEARTS?` + ${AV-HEARTS} non dépensés lors des tours précédents`:''}). Les cœurs non dépensés sont reportés.</p><div class="meter"><i style="width:${Math.min(100,spent/AV*100)}%"></i></div><p><button id="ok">Valider mes choix</button> ${(mine.picks.length&&sel.join()===mine.picks.join())?'✔ envoyé':''}</p><div class="cards">`+
       D.ind.map(d=>{const on=sel.includes(d[0]),dead=!d[5]&&mine.used.includes(d[0]),no=!on&&(dead||spent+d[3]>AV);return card(d,'ind',(on?'on ':'')+(no?'off':''),`data-a="tog" data-id="${d[0]}" ${no?'data-off="1"':''}`)}).join('')+`</div></div>`}
@@ -659,7 +666,7 @@ const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="
       <div class="box"><h2>Catégorie par catégorie</h2>${catBars([{n:'Moi',col:'#e8604c',v:cur},{n:'Classe',col:'#26403a',v:ca},{n:'France',col:'#b3402f',v:FRC},{n:'Monde',col:'#c99700',v:WLC}])}</div>`+(P.phase==='fin'?`<div class="box"><h2>Mon bilan à emporter</h2><p class="who">Un résumé complet en PDF : mon évolution, l’évolution de la classe, mes choix et les mesures collectives.</p><p><button id="pdf">📄 Télécharger mon bilan (PDF)</button></p></div>`:'')}
     const ic=info&&(find(D.ind,info)||find(cols(P),info)),mod=ic?`<div class="modal" data-close="1"><div class="imgw">${back(ic[0])}</div><div class="side"><h2>${esc(ic[1])}</h2><p>${esc(ic[2])}</p>${ic[7]?`<p>🔒 ${esc(ic[7])}</p>`:''}<p><button class="alt" data-close="1" style="color:#fff">Fermer</button></p></div></div>`:'';
     const car0=R('.car'),sl=car0?car0.scrollLeft:0;
-    root.innerHTML=head+`<img class="ban" src="assets/paysage-${stageOf(P)+1}.webp" alt=""><div style="margin-top:12px">${body}</div>`+mod;
+    root.innerHTML=head+(['lobby','resume','tuto'].includes(P.phase)?'':`<img class="ban" src="assets/paysage-${stageOf(P)+1}.webp" alt="">`)+`<div style="margin-top:12px">${body}</div>`+mod;
     const car1=R('.car');if(car1)car1.scrollLeft=sl;
     const pb=R('#pdf');if(pb)pb.onclick=async()=>{pb.disabled=true;pb.textContent='Création du PDF…';try{const A=await pdfAssets(stageOf(P));savePDF(bilanPDF(P,me.id,A),'bilan-'+String(P.st[me.id].name||'eleve').replace(/[^\w-]+/g,'_')+'.pdf')}catch(e){alert('Impossible de créer le PDF : '+e.message)}pb.disabled=false;pb.textContent='📄 Télécharger mon bilan (PDF)'};
   }
