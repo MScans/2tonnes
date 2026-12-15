@@ -110,7 +110,7 @@ button.bonusbtn{background:var(--go);border-radius:22px;max-width:150px;font-siz
 .dleg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:1.25rem;font-weight:700}.di{border-bottom:6px solid #4f7f86}.dc{border-bottom:6px solid #d5684a}
 .dtab{display:flex;flex-wrap:wrap;gap:20px}.dtab table{flex:1 1 380px;border-collapse:collapse}.dtab th,.dtab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 </style></head><body><img class="deco deco-haut" src="assets/fond-haut.webp" alt="" onload="document.documentElement.classList.add('has-deco')" onerror="this.remove()"><img class="deco deco-bas" src="assets/fond-bas.webp" alt="" onload="document.documentElement.classList.add('has-deco')" onerror="this.remove()"><div class="wrap" id="app"></div>
-<footer class="lic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="11" y="14.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Arial,sans-serif">cc</text></svg><span>© M. Scansetti · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · v15</span></footer>
+<footer class="lic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="11" y="14.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Arial,sans-serif">cc</text></svg><span>© M. Scansetti · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · v18</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js"></script>
 <script>
 // ===== Configuration : à remplir avec votre projet Supabase (Project Settings > API). Vide = mode démo local (onglets du même navigateur).
@@ -269,7 +269,7 @@ const mkT=()=>makeBus(S.room,onT,()=>bus&&bus.send({t:'state',s:S}),onNet);
 function changeRoom(){S.room=rid(5);bus=mkT();bcast()}
 function newGame(){S={tid:rid(6),log:[],room:rid(5),phase:'lobby',round:0,st:{},hist:[],histc:[],used:[],ret:[],bonus:0,adopt:A0,share:0,custom:[],vpe:1,dur:120,left:BUD0,budget:BUD0,infI:0,t0:0};save()}
 // ===== Page d'invitation (QR code, lien, code, élèves connectés)
-const seen={};let invOpen=false;
+const seen={};let invOpen=false,invEdit=false;
 const isOn=i=>!!(S.st[i]&&S.st[i].claimed&&(TEST||Date.now()-(seen[i]||0)<75000));
 function inv(){
   let e=document.getElementById('inv');
@@ -279,12 +279,17 @@ function inv(){
     document.body.append(e);
     const img=e.querySelector('#iqr'),src=['assets/qr.png','assets/qr.webp','assets/qr.jpg'];let k=0;
     img.onerror=()=>{if(++k<src.length)img.src=src[k];else img.replaceWith('QR code introuvable : ajoute assets/qr.png sur GitHub.')};img.src=src[0];
-    e.querySelector('#iclose').onclick=()=>{invOpen=false;inv()};
+    e.querySelector('#iclose').onclick=()=>{invOpen=false;invEdit=false;inv()};
+    e.querySelector('.invl').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+      if(b.id==='ied'){invEdit=!invEdit;inv();return}
+      const i=b.dataset.id,o=S.st[i];if(!o)return;
+      if(b.dataset.ia==='ren'){const n=(prompt('Nouveau nom pour cet élève :',o.name)||'').trim().slice(0,24);if(n&&n!==o.name){o.name=n;bcast();inv()}}
+      if(b.dataset.ia==='del'&&confirm('Retirer '+o.name+' de la partie ?\nSes choix et son parcours seront supprimés.')){delete S.st[i];delete seen[i];if(S.eng)delete S.eng[i];bcast();inv()}};
   }
   const url=location.href.split('#')[0].split('?')[0],ids=Object.keys(S.st),on=ids.filter(isOn),off=ids.filter(i=>!isOn(i));
   e.querySelector('.iurl').textContent=url;e.querySelector('.icode').textContent=S.room;
-  const pill=(i,c)=>`<span class="pill ${c}">${esc(S.st[i].name)}</span>`;
-  e.querySelector('.invl').innerHTML=`<h2>Élèves connectés : ${on.length}</h2>${on.length?on.map(i=>pill(i,'')).join(''):'<p>Personne pour le moment. Les noms apparaissent ici dès qu’un élève rejoint.</p>'}${off.length?`<h3>Hors ligne ou en veille : ${off.length}</h3>${off.map(i=>pill(i,'ioff')).join('')}`:''}`;
+  const pill=(i,c)=>`<span class="pill ${c}">${esc(S.st[i].name)}</span>`+(invEdit?`<button class="alt" data-ia="ren" data-id="${i}" title="Renommer" style="color:var(--fg)">✎</button><button class="alt" data-ia="del" data-id="${i}" title="Retirer" style="color:var(--fg)">✕</button><br>`:'');
+  e.querySelector('.invl').innerHTML=`<h2>Élèves connectés : ${on.length}</h2>${on.length?on.map(i=>pill(i,'')).join(''):'<p>Personne pour le moment. Les noms apparaissent ici dès qu’un élève rejoint.</p>'}${off.length?`<h3>Hors ligne ou en veille : ${off.length}</h3>${off.map(i=>pill(i,'ioff')).join('')}`:''}<p><button id="ied" class="alt" style="color:var(--fg)">${invEdit?'Terminer les modifications':'Modifier les élèves'}</button></p>`;
 }
 setInterval(()=>{if(invOpen)inv()},5000);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&invOpen){invOpen=false;inv()}});
@@ -674,7 +679,7 @@ function T(){
 // ===== Élève : une instance par élève (plusieurs sur la même page en mode test)
 function q(k){return new URLSearchParams(location.search).get(k)}
 function mkStudent(root,pre){
-  let sb,P,me=pre||null,sel=[],key='',room='',showNew=0,declined=0,tab='v',info=0,lastJ='',lastRx=0,pickId='',cloneSrc='',closeMode=0,netBad=0,showLogin=0,confirmOld=0,ivOn=0,tut=0,lastPing=0,lastBev=null;const R=s=>root.querySelector(s);
+  let sb,P,me=pre||null,sel=[],key='',room='',showNew=0,declined=0,tab='v',info=0,lastJ='',lastRx=0,pickId='',cloneSrc='',closeMode=0,netBad=0,showLogin=0,confirmOld=0,mode='',formUp=0,ivOn=0,tut=0,lastPing=0,lastBev=null;const R=s=>root.querySelector(s);
   const sendJoin=()=>sb.send({t:'join',id:me.id,name:me.name,fp:me.fp,c:me.c,tok:me.tok});
   const onRdy=()=>{if(sb)sb.send({t:'hello'})}; // on demande d'abord l'état : le (re)join se décide ensuite selon la partie (reprise : liste des noms)
   function onS(m){
@@ -683,26 +688,32 @@ function mkStudent(root,pre){
     const k=P.round+P.phase;if(k!==key){key=k;tab='v';sel=((me&&P.st[me.id])||{}).picks||[]}
     St();
   }
+  const draftGet=()=>{try{const d=JSON.parse(localStorage.getItem('t2-draft')||'null');return d&&Date.now()-d.ts<72e5?d:{}}catch(e){return{}}};
   function St(){
+    // tant que l'élève tape dans le formulaire, on ne le reconstruit pas (sinon les valeurs et le clavier disparaissent à chaque arrivée d'un camarade)
+    if(formUp&&!me&&typeof document!=='undefined'&&document.activeElement&&/^(jn|j_)/.test(document.activeElement.id||''))return;
+    formUp=0;
 const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="ban" src="assets/paysage-1.webp" alt="" style="height:120px;margin:0 0 10px"><h1>Ensemble, changeons le futur</h1>',CHG='<p style="max-width:460px;margin:0 auto"><button class="alt" id="chg" style="color:var(--fg)">Changer de salle</button></p>',old=JSON.parse(localStorage.getItem('t2-me')||'null');
     if(!me){
       if(!sb){
-        if(old&&!showLogin){root.innerHTML=`${HD}<p>Tu étais <b>${esc(old.name)}</b> dans la salle <b>${esc(old.room)}</b>.</p><p><button id="rp">Reprendre dans cette salle</button></p><p><button class="alt" id="ch" style="color:var(--fg)">Entrer un autre code de salle</button></p><p class="who">Ton profil reste enregistré sur cet appareil : si la partie est reprise dans une autre salle, tu pourras le retrouver.</p></div>`;
-          R('#rp').onclick=()=>{me={id:old.id,name:old.name,fp:old.fp,c:old.c,tok:old.tok};connect(old.room)};R('#ch').onclick=()=>{showLogin=1;St()};return}
-        if(!showLogin){root.innerHTML=`${HD}<p style="font-weight:700">Pour continuer, tu dois connaître ton empreinte carbone.</p><p><button id="hk" style="width:100%;padding:15px;font-size:1.02rem">Je connais mon empreinte carbone</button></p><p><a class="btnl" style="display:block;text-align:center" href="https://nosgestesclimat.fr" target="_blank" rel="noopener">Calculer mon empreinte carbone</a></p></div>`;R('#hk').onclick=()=>{showLogin=1;St()};return}
-        root.innerHTML=`${HD}<p>Entre le code affiché sur l’écran de l’enseignant.</p>${old?`<p class="who">Tu retrouveras ton profil « ${esc(old.name)} » si tu es dans la partie reprise.</p>`:''}<label>Code de la salle<input id="jr" value="${esc(q('r')||'')}" maxlength="6" autocapitalize="characters"></label><p><button id="jb">Entrer</button> <button class="alt" id="bk" style="color:var(--fg)">Retour</button></p><p><small>Pour tout tester sur une seule page : <a href="#test">mode test</a>.</small></p></div>`;
-        R('#bk').onclick=()=>{showLogin=0;St()};
-        R('#jb').onclick=()=>{const c=R('#jr').value.trim().toUpperCase();if(c.length<4||c.length>6){alert('Le code de la salle est affiché en haut de l’écran de l’enseignant.');return}if(old){me={id:old.id,name:old.name,fp:old.fp,c:old.c,tok:old.tok};confirmOld=1}connect(c)};return}
+        if(!mode&&!showLogin){const rec=old&&old.ts&&Date.now()-old.ts<72e5;
+          root.innerHTML=`${HD}<p><button id="mn" style="width:100%;padding:15px;font-size:1.05rem">Nouvelle partie</button></p><p><button id="mc" style="width:100%;padding:15px;font-size:1.05rem">Continuer une partie</button></p>${rec?`<p class="who">Tu viens d’être déconnecté ? <button class="alt" id="rp" style="color:var(--fg)">Revenir dans la salle ${esc(old.room)}</button></p>`:''}</div>`;
+          R('#mn').onclick=()=>{mode='new';St()};R('#mc').onclick=()=>{mode='cont';showLogin=1;St()};
+          const rp=R('#rp');if(rp)rp.onclick=()=>{me={id:old.id,name:old.name,fp:old.fp,c:old.c,tok:old.tok};connect(old.room)};return}
+        if(!showLogin){root.innerHTML=`${HD}<p style="font-weight:700">Pour continuer, tu dois connaître ton empreinte carbone.</p><p><button id="hk" style="width:100%;padding:15px;font-size:1.02rem">Je connais mon empreinte carbone</button></p><p><a class="btnl" style="display:block;text-align:center" href="https://nosgestesclimat.fr" target="_blank" rel="noopener">Calculer mon empreinte carbone</a></p><p><button class="alt" id="hb" style="color:var(--fg)">Retour</button></p></div>`;R('#hk').onclick=()=>{showLogin=1;St()};R('#hb').onclick=()=>{mode='';St()};return}
+        root.innerHTML=`${HD}<p>Entre le code affiché sur l’écran de l’enseignant.</p>${old&&mode==='cont'?`<p class="who">Tu retrouveras ton profil « ${esc(old.name)} » si tu es dans la partie reprise.</p>`:''}<label>Code de la salle<input id="jr" value="${esc(q('r')||'')}" maxlength="6" autocapitalize="characters"></label><p><button id="jb">Entrer</button> <button class="alt" id="bk" style="color:var(--fg)">Retour</button></p><p><small>Pour tout tester sur une seule page : <a href="#test">mode test</a>.</small></p></div>`;
+        R('#bk').onclick=()=>{showLogin=0;if(mode==='cont')mode='';St()};
+        R('#jb').onclick=()=>{const c=R('#jr').value.trim().toUpperCase();if(c.length<4||c.length>6){alert('Le code de la salle est affiché en haut de l’écran de l’enseignant.');return}if(old&&mode==='cont'){me={id:old.id,name:old.name,fp:old.fp,c:old.c,tok:old.tok};confirmOld=1}connect(c)};return}
       if(!P){root.innerHTML='<div class="box" style="padding:0;overflow:hidden"><img src="assets/attente.webp" alt="Connexion…" style="display:block;width:100%"></div>'+(netBad?'<p class="who">Connexion impossible pour le moment : préviens ton enseignant (le serveur est peut-être en pause).</p>':'')+CHG;return}
       if(P.hasSaved&&!showNew){
         const sv=Object.entries(P.st).filter(([i,x])=>x.saved);
         if(cloneSrc&&P.st[cloneSrc]){const x=P.st[cloneSrc];
           root.innerHTML=`${HD}<p>Tu joues comme le <b>clone</b> de <b>${esc(x.name)}</b> : même empreinte et mêmes choix jusqu’ici. Choisis ton pseudo pour entrer dans la partie.</p><label>Pseudo<input id="cn" maxlength="16"></label><p><button id="cok">Entrer dans la partie</button> <button class="alt" id="cbk" style="color:var(--fg)">Retour</button></p></div>`;
-          R('#cok').onclick=()=>{const name=R('#cn').value.trim();if(!name){alert('Choisis un pseudo.');return}me={id:rid(8),name,fp:x.fp,c:x.c0||x.c,tok:rid(8)};localStorage.setItem('t2-me',JSON.stringify({...me,room}));sb.send({t:'clone',src:cloneSrc,id:me.id,name,tok:me.tok});cloneSrc='';St()};
+          R('#cok').onclick=()=>{const name=R('#cn').value.trim();if(!name){alert('Choisis un pseudo.');return}me={id:rid(8),name,fp:x.fp,c:x.c0||x.c,tok:rid(8)};localStorage.setItem('t2-me',JSON.stringify({...me,room,ts:Date.now()}));sb.send({t:'clone',src:cloneSrc,id:me.id,name,tok:me.tok});cloneSrc='';St()};
           R('#cbk').onclick=()=>{cloneSrc='';St()};return}
         if(pickId&&P.st[pickId]){const x=P.st[pickId];
           root.innerHTML=`${HD}<p><b>${esc(x.name)}</b>${x.claimed?' — ce nom est déjà pris.':''}</p>${x.claimed?'':'<p><button id="pme">C’est moi</button></p>'}<p><button id="pcl" class="alt" style="color:var(--fg)">Devenir son clone</button></p><p><button class="alt" id="pbk" style="color:var(--fg)">Retour</button></p></div>`;
-          const pme=R('#pme');if(pme)pme.onclick=()=>{me={id:pickId,name:x.name,fp:x.fp,c:x.c0||x.c,tok:rid(8)};localStorage.setItem('t2-me',JSON.stringify({...me,room}));sb.send({t:'claim',id:pickId,tok:me.tok});pickId='';St()};
+          const pme=R('#pme');if(pme)pme.onclick=()=>{me={id:pickId,name:x.name,fp:x.fp,c:x.c0||x.c,tok:rid(8)};localStorage.setItem('t2-me',JSON.stringify({...me,room,ts:Date.now()}));sb.send({t:'claim',id:pickId,tok:me.tok});pickId='';St()};
           R('#pcl').onclick=()=>{cloneSrc=pickId;pickId='';St()};R('#pbk').onclick=()=>{pickId='';St()};return}
         if(closeMode){
           root.innerHTML=`${HD}<h2>Quel camarade te ressemble le plus ?</h2><p>Choisis l’élève dont le mode de vie (transports, alimentation, logement…) est le plus proche du tien : tu joueras comme son clone.</p>`+sv.map(([i,x])=>{const c=x.c0||x.c,top=KEYS.reduce((m,k)=>c[k]>c[m]?k:m,'tr');return`<button data-cl="${i}" style="display:block;width:100%;margin:4px 0;text-align:left">${esc(x.name)} <small>· ${n1(KEYS.reduce((m,k)=>m+c[k],0))} t au départ · surtout ${KL[top].toLowerCase()}</small></button>`}).join('')+`<p><button id="cz" class="alt" style="color:var(--fg);display:block;width:100%;margin-top:12px">✏️ Tu connais ton empreinte carbone ? Crée ton profil de zéro !</button></p><p><button class="alt" id="cbk2" style="color:var(--fg)">Retour</button></p></div>`;
@@ -711,17 +722,18 @@ const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="
         root.innerHTML=`${HD}<p><button id="np" style="width:100%;font-size:1.05rem;padding:14px">Je n’ai pas de profil</button></p><p class="who">Tu n’étais pas là aux séances précédentes ? Choisis le camarade qui te ressemble le plus et joue comme son clone.</p><h2>Tu étais là ? Retrouve ton nom</h2>`+sv.map(([i,x])=>`<button data-pk="${i}" style="display:block;width:100%;margin:4px 0;${x.claimed?'opacity:.4':''}">${esc(x.name)}${x.claimed?' (déjà pris)':''}</button>`).join('')+`</div>`+CHG;
         root.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{pickId=x.dataset.pk;St()});
         R('#np').onclick=()=>{closeMode=1;St()};return}
-      root.innerHTML=`${HD}<p>Choisis un pseudo (pas de nom réel) et recopie ton résultat, <b>ligne par ligne</b>, en tonnes de CO₂e par an (813 kg = 0,813).</p><label>Pseudo<input id="jn" maxlength="16"></label>${KEYS.map(k=>`<label>${KL[k]}<input id="j_${k}" class="jc" type="text" inputmode="decimal" placeholder="ex. ${n1(FRC[k])}"></label>`).join('')}<p>Total : <b id="jt">0,0</b> t CO₂e par an</p><button id="jb">Rejoindre</button></div>`;
-      const pv=k=>parseFloat((R('#j_'+k).value||'').replace(',','.')),upd=()=>{R('#jt').textContent=n1(KEYS.reduce((a,k)=>a+(pv(k)||0),0))};root.querySelectorAll('.jc').forEach(x=>x.oninput=upd);
-      R('#jb').onclick=()=>{const name=R('#jn').value.trim(),c={};if(!name){alert('Choisis un pseudo.');return}for(const k of KEYS){const v=pv(k);if(!(v>=0&&v<=30)){alert('Indique « '+KL[k]+' » en tonnes (0 si rien).');return}c[k]=r2b(v)}const fp=r2b(KEYS.reduce((a,k)=>a+c[k],0));if(!(fp>=1&&fp<=40)){alert('Le total doit être compris entre 1 et 40 tonnes.');return}me={id:rid(8),name,fp,c};localStorage.setItem('t2-me',JSON.stringify({...me,room}));sendJoin();St()};return}
+      formUp=1;const dr=draftGet();
+      root.innerHTML=`${HD}<p>Choisis un pseudo (pas de nom réel) et recopie ton résultat, <b>ligne par ligne</b>, en tonnes de CO₂e par an (813 kg = 0,813).</p><label>Pseudo<input id="jn" maxlength="16" value="${esc(dr.n||'')}"></label>${KEYS.map(k=>`<label>${KL[k]}<input id="j_${k}" class="jc" type="text" inputmode="decimal" placeholder="ex. ${n1(FRC[k])}" value="${esc((dr.v||{})[k]||'')}"></label>`).join('')}<p>Total : <b id="jt">0,0</b> t CO₂e par an</p><button id="jb">Rejoindre</button></div>`;
+      const pv=k=>parseFloat((R('#j_'+k).value||'').replace(',','.')),upd=()=>{R('#jt').textContent=n1(KEYS.reduce((a,k)=>a+(pv(k)||0),0))},sv=()=>{upd();try{localStorage.setItem('t2-draft',JSON.stringify({ts:Date.now(),n:R('#jn').value,v:Object.fromEntries(KEYS.map(k=>[k,R('#j_'+k).value]))}))}catch(e){}};KEYS.forEach(k=>R('#j_'+k).oninput=sv);R('#jn').oninput=sv;upd();
+      R('#jb').onclick=()=>{const name=R('#jn').value.trim(),c={};if(!name){alert('Choisis un pseudo.');return}for(const k of KEYS){const v=pv(k);if(!(v>=0&&v<=30)){alert('Indique « '+KL[k]+' » en tonnes (0 si rien).');return}c[k]=r2b(v)}const fp=r2b(KEYS.reduce((a,k)=>a+c[k],0));if(!(fp>=1&&fp<=40)){alert('Le total doit être compris entre 1 et 40 tonnes.');return}me={id:rid(8),name,fp,c};localStorage.setItem('t2-me',JSON.stringify({...me,room,ts:Date.now()}));localStorage.removeItem('t2-draft');formUp=0;sendJoin();St()};return}
     if(!P){root.innerHTML='<div class="box" style="padding:0;overflow:hidden"><img src="assets/attente.webp" alt="Connexion à la salle…" style="display:block;width:100%"></div>'+(netBad?'<p class="who">Connexion impossible pour le moment : préviens ton enseignant (le serveur est peut-être en pause).</p>':'')+CHG;return}
     if(confirmOld&&!P.hasSaved&&!P.st[me.id]){root.innerHTML=`${HD}<p>Tu étais <b>${esc(me.name)}</b> (${n1(me.fp)} t). Rejoindre cette salle avec ce profil ?</p><p><button id="co1">Rejoindre avec ce profil</button></p><p><button class="alt" id="co2" style="color:var(--fg)">Non, j’utilise un autre profil</button></p></div>`+CHG;R('#co1').onclick=()=>{confirmOld=0;sendJoin();St()};R('#co2').onclick=()=>{confirmOld=0;me=null;St()};return}
     const ms=P.st[me.id];
     if(P.hasSaved&&ms&&ms.saved&&!ms.claimed){
       root.innerHTML=`${HD}<p>Tu étais <b>${esc(ms.name)}</b> lors de la séance précédente.</p><p><button id="me1">Rejoindre en tant que ${esc(ms.name)}</button></p><p><button class="alt" id="me2" style="color:var(--fg)">Ce n’est pas moi</button></p></div>`;
-      R('#me1').onclick=()=>{me.tok=me.tok||rid(8);localStorage.setItem('t2-me',JSON.stringify({...me,room}));sb.send({t:'claim',id:me.id,tok:me.tok});St()};
+      R('#me1').onclick=()=>{me.tok=me.tok||rid(8);localStorage.setItem('t2-me',JSON.stringify({...me,room,ts:Date.now()}));sb.send({t:'claim',id:me.id,tok:me.tok});St()};
       R('#me2').onclick=()=>{me=null;localStorage.removeItem('t2-me');St()};return}
-    const mine=P.st[me.id]||{fp:me.fp,c:me.c,picks:[],used:[]},AV=avail(mine),D={...(DECKS[P.round]||DECKS[1]),ind:indOf(P.round)},head=`<div class="bar"><div><b>${esc(me.name)}</b><br><small>Mon empreinte</small> <b>${n1(mine.fp)} t</b><br><small>dont services sociétaux ${n1(mine.pub??me.fp*.18)} t, réductibles seulement par les mesures collectives</small></div><div><small>Classe</small> <b>${n1(P.hist.length?P.hist[P.hist.length-1]:me.fp)} t</b> · <small>objectif ${TARGET} t</small></div></div>`;
+    const mine=P.st[me.id]||{fp:me.fp,c:me.c,picks:[],used:[]},AV=avail(mine),D={...(DECKS[P.round]||DECKS[1]),ind:indOf(P.round)},head=`<div class="bar"><div><b>${esc((P.st[me.id]||me).name)}</b><br><small>Mon empreinte</small> <b>${n1(mine.fp)} t</b><br><small>dont services sociétaux ${n1(mine.pub??me.fp*.18)} t, réductibles seulement par les mesures collectives</small></div><div><small>Classe</small> <b>${n1(P.hist.length?P.hist[P.hist.length-1]:me.fp)} t</b> · <small>objectif ${TARGET} t</small></div></div>`;
     let body='';
     if(['lobby','resume','tuto'].includes(P.phase))body=`<div class="box tbox" style="margin-bottom:12px"><p class="who">En attendant le début de la partie, découvre les règles à ton rythme (${tut+1} / ${TUTO.length}).</p>${tutoSlide(tut)}<p><button class="alt" data-a="tut" data-d="-1" style="color:var(--fg)" ${tut?'':'disabled'}>◀ Précédent</button> <button data-a="tut" data-d="1" ${tut<TUTO.length-1?'':'disabled'}>Suivant ▶</button></p></div><div class="box" style="padding:0;overflow:hidden"><img src="assets/attente.webp" alt="" style="display:block;width:100%"></div>`;
     if(P.phase==='ind'){const spent=sel.reduce((a,c)=>a+find(D.ind,c)[3],0);
@@ -755,7 +767,7 @@ const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="
       if(!P||(me&&!P.st[me.id]))onRdy();else if(!TEST&&Date.now()-lastRx>15000&&!document.hidden){lastRx=Date.now();sb.reopen()}},3000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&!TEST){lastRx=Date.now();lastPing=0;sb.reopen();if(sb.ready())onRdy()}});
     addEventListener('online',()=>{if(sb&&!TEST){sb.reopen();if(sb.ready())onRdy()}})}}
-  function leave(){if(sb&&sb.close)sb.close();sb=null;P=null;lastJ='';room='';me=null;showLogin=1;pickId='';cloneSrc='';closeMode=0;showNew=0;confirmOld=0;St()}
+  function leave(){if(sb&&sb.close)sb.close();sb=null;P=null;lastJ='';room='';me=null;mode='cont';showLogin=1;pickId='';cloneSrc='';closeMode=0;showNew=0;confirmOld=0;St()}
   root.addEventListener('click',e=>{
     if(e.target.id==='chg'){leave();return}
     const ci=e.target.closest('[data-info]');if(ci){info=+ci.dataset.info;St();return}
