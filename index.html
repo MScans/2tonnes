@@ -106,8 +106,11 @@ button.bonusbtn{background:var(--go);border-radius:22px;max-width:150px;font-siz
 .iurl{font-size:1.3rem;font-weight:700;overflow-wrap:anywhere}.icode{font-size:3rem;font-weight:700;letter-spacing:.2em}
 .invl{max-height:80vh;overflow:auto}.invl .pill{display:inline-block;margin:4px;font-size:1.15rem}.invl .ioff{opacity:.5}
 @media(max-width:820px){.invw{grid-template-columns:1fr}}
+.dbx{margin-top:14px}.dbar{display:flex;height:42px;border-radius:10px;overflow:hidden}.dbar i{background:#4f7f86}.dbar u{background:#d5684a}
+.dleg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:1.25rem;font-weight:700}.di{border-bottom:6px solid #4f7f86}.dc{border-bottom:6px solid #d5684a}
+.dtab{display:flex;flex-wrap:wrap;gap:20px}.dtab table{flex:1 1 380px;border-collapse:collapse}.dtab th,.dtab td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 </style></head><body><img class="deco deco-haut" src="assets/fond-haut.webp" alt="" onload="document.documentElement.classList.add('has-deco')" onerror="this.remove()"><img class="deco deco-bas" src="assets/fond-bas.webp" alt="" onload="document.documentElement.classList.add('has-deco')" onerror="this.remove()"><div class="wrap" id="app"></div>
-<footer class="lic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="11" y="14.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Arial,sans-serif">cc</text></svg><span>© M. Scansetti · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></span></footer>
+<footer class="lic"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="11" y="14.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" font-family="Arial,sans-serif">cc</text></svg><span>© M. Scansetti · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · v15</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js"></script>
 <script>
 // ===== Configuration : à remplir avec votre projet Supabase (Project Settings > API). Vide = mode démo local (onglets du même navigateur).
@@ -298,6 +301,7 @@ function onT(m){
   else if(m.t==='pick'&&S.phase==='ind'&&S.st[m.id]){
     const d=indOf(S.round),s=S.st[m.id],ids=[...new Set(m.cards)].filter(c=>find(d,c)&&(find(d,c)[5]||!s.used.includes(c)));
     if(ids.reduce((a,c)=>a+find(d,c)[3],0)<=avail(s)){s.picks=ids;s.sub=1}}
+  else if(m.t==='eng'&&S.phase==='fin'&&S.st[m.id]&&(!m.card||find(allInd(),m.card))){(S.eng=S.eng||{})[m.id]=m.card;bcast()}
   else if(m.t==='vote'&&S.phase==='col'&&S.st[m.id]){
     const ok=[...new Set(m.cards)].filter(c=>{const d=find(cols(S),c);return d&&okc(d,S)});
     if(ok.length<=S.vpe)S.st[m.id].votes=ok}
@@ -342,6 +346,74 @@ function okClose(){
   if(!none&&!rest)return true;
   const w=[];if(none)w.push('aucune carte n’a été validée');if(rest)w.push('il reste du budget ('+eu(S.left)+')');
   return confirm('Attention : '+w.join(' et ')+'.\n\nOK = terminer le débat quand même\nAnnuler = revenir au débat');
+}
+// ===== Débriefing de fin de partie
+let reveal=false;
+const allInd=()=>[1,2,3,4].flatMap(r=>DECKS[r].ind),allCol=()=>[1,2,3,4].flatMap(r=>DECKS[r].col);
+const played=s=>new Set((s.pl||[]).flatMap(p=>p.c));
+// les instantanés alternent : départ, après choix individuels, après débat, etc.
+const parts=h=>{let i=0,c=0;for(let k=1;k<h.length;k++){const d=h[k-1]-h[k];if(k%2)i+=d;else c+=d}return{i:r2(Math.max(0,i)),c:r2(Math.max(0,c))}};
+function debrief(){
+  if(S.phase!=='fin')return'';
+  const p=parts(S.hist),tot=p.i+p.c,pc=tot?Math.round(p.i/tot*100):0,st=actS(S);
+  const barre=tot?`<div class="dbar"><i style="width:${pc}%"></i><u style="width:${100-pc}%"></u></div><p class="dleg"><span class="di">Choix individuels : −${n1(p.i)} t (${pc} %)</span><span class="dc">Mesures collectives : −${n1(p.c)} t (${100-pc} %)</span></p>`:'<p>Aucune baisse enregistrée.</p>';
+  const eng={};Object.values(S.eng||{}).forEach(c=>{if(c)eng[c]=(eng[c]||0)+1});
+  const liste=Object.entries(eng).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<li><b>${n}</b> × ${esc(find(allInd(),+c)[1])}</li>`).join('');
+  let tab='<p>Avant de révéler : selon vous, quelles actions comptaient le plus ?</p><p><button id="rv">Révéler le décryptage</button></p>';
+  if(reveal){const top=l=>[...l].sort((a,b)=>b[4]-a[4]).slice(0,6),ad=(S.adopted||[]).map(x=>x.id);
+    const row=(t,e,x)=>`<tr><td>${esc(t)}</td><td>≈ ${n2(e)} t</td><td>${x}</td></tr>`;
+    tab=`<div class="dtab"><table><tr><th>Actions individuelles les plus efficaces</th><th>Effet estimé</th><th>Jouée par</th></tr>${top(allInd()).map(d=>row(d[1],d[4],(st.length?Math.round(st.filter(s=>played(s).has(d[0])).length/st.length*100):0)+' %')).join('')}</table><table><tr><th>Mesures collectives les plus efficaces</th><th>Effet estimé</th><th>Adoptée</th></tr>${top(allCol()).map(d=>row(d[1],d[4],ad.includes(d[0])?'✔':'non')).join('')}</table></div><p class="who">Ordres de grandeur estimés pour ce jeu, pour une personne moyenne. L’effet réel d’une mesure collective dépend aussi de l’adhésion sociale. Qu’est-ce qui vous surprend ?</p>`}
+  return`<div class="box dbx"><h2>1. Qui a fait baisser l’empreinte de la classe ?</h2>${barre}</div><div class="box dbx"><h2>2. Qu’est-ce qui comptait le plus ?</h2>${tab}</div><div class="box dbx"><h2>3. Et en vrai ? Nos engagements (anonymes)</h2>${liste?`<ul>${liste}</ul>`:'<p>Sur ton téléphone, choisis une action que tu penses vraiment faire (facultatif).</p>'}</div>`;
+}
+// ===== PDF de la séance (enseignant). Toutes les données absentes d'une ancienne sauvegarde sont facultatives.
+function profPDF(S,A){
+  const BG='#f4ecd8',G='#2d4034',INK='#1d2b24',GR='#6b6a55',MX=46,CW=595.28-2*MX,p=makePDF();
+  const banner=A&&A.banner?p.addImage(A.banner.b,A.banner.w,A.banner.h):null;
+  let y=0,n=0;
+  const foot=()=>{p.text(MX,825,'Ensemble, changeons le futur · © M. Scansetti · CC BY-NC-SA 4.0',{size:7,c:GR});p.text(MX,825,'Page '+n,{size:7,w:CW,a:'r',c:GR})};
+  const page=()=>{p.page(BG);n++;foot();y=44},need=h=>{if(y+h>808)page()};
+  const h2=t=>{need(60);y=p.text(MX,y+12,t,{size:13,f:'s',c:G})+2};
+  const txt=(t,o={})=>{const sz=o.size||9;p.wrap(t,CW-(o.ind||0),sz,o.f||'r').forEach(l=>{need(sz*1.4);y=p.text(MX+(o.ind||0),y,l,{size:sz,f:o.f||'r',c:o.c||INK,lh:sz*1.4})})};
+  const ids=Object.keys(S.st),all=ids.map(i=>S.st[i]),act=actS(S),H=S.hist||[],HC=S.histc||[],ad=S.adopted||[],ri=S.rinfo||{};
+  const start=H.length?H[0]:avg(),end=H.length?H[H.length-1]:avg(),pt=parts(H),titre=id=>(find(allInd(),id)||[0,'Carte '+id])[1];
+  page();
+  if(banner!=null){p.cover(banner,0,0,595.28,110,.62);y=136}
+  y=p.text(MX,y+6,'Bilan de la séance',{size:22,f:'s',c:G});
+  txt(new Date().toLocaleDateString('fr-FR')+' · salle '+S.room+' · '+(S.phase==='fin'?'partie terminée':'partie en cours, tour '+S.round)+' · '+ids.length+' élèves'+(all.length>all.filter(s=>!s.auto).length?' (dont '+all.filter(s=>s.auto).length+' en pilotage automatique)':''),{c:GR});
+  h2('Chiffres clés');
+  txt('Empreinte moyenne de la classe : '+n1(start)+' t > '+n1(end)+' t CO2e (objectif '+TARGET+' t).',{size:10,f:'b'});
+  txt('Élèves sous '+TARGET+' t : '+act.filter(s=>s.fp<=TARGET).length+' / '+act.length+'. Adhésion sociale : '+Math.round((S.adopt||0)*100)+' %.');
+  txt('Baisse due aux choix individuels : '+n1(pt.i)+' t ; aux mesures collectives : '+n1(pt.c)+' t.');
+  if(HC.length){h2('Évolution de la classe');need(215);pdfStack(p,MX,y,CW,185,HC.map((v,i)=>({l:lab(i),v})),BG);y+=192;pdfLegend(p,MX,y,KEYS.map(k=>({n:KL[k],col:KC[k]})));y+=14;
+    h2('Catégorie par catégorie');need(145);pdfCats(p,MX,y,CW,128,[{n:'Départ',col:'#d2a66e',v:HC[0]},{n:'Classe',col:'#26403a',v:HC[HC.length-1]},{n:'France',col:'#b3402f',v:FRC}]);y+=132;
+    txt('De gauche à droite dans chaque groupe : départ, classe aujourd’hui, France.',{size:7.5,c:GR})}
+  h2('Tour par tour');
+  for(let r=1;r<=(S.round||0);r++){
+    need(70);y+=4;txt('Tour '+r+' ('+YEARS[2*r-2]+' – '+YEARS[2*r-1]+')',{size:11,f:'b',c:G});
+    const i=ri[r],m=ad.filter(x=>x.r===r),dep=m.reduce((a,x)=>a+((find(allCol(),x.id)||[0,0,0,0])[3]),0);
+    if(i)txt('Budget : '+eu(i.b)+' (dépensé '+eu(r2(dep))+') · participation à l’influence : '+Math.round((i.p||0)*100)+' % · adhésion : '+Math.round((i.a||0)*100)+' %',{c:GR});
+    txt(m.length?'Mesures adoptées :':'Aucune mesure collective adoptée.',{f:'b'});
+    m.forEach(x=>txt('• '+x.t+' ('+(x.by||[]).length+' vote(s))',{ind:10}));
+    const c={};all.forEach(s=>(s.pl||[]).filter(q=>q.r===r&&!q.a).forEach(q=>q.c.forEach(k=>c[k]=(c[k]||0)+1)));
+    const l=Object.entries(c).sort((a,b)=>b[1]-a[1]);
+    if(l.length){txt('Choix individuels (nombre d’élèves) :',{f:'b'});l.forEach(([k,v])=>txt(v+' × '+titre(+k),{ind:10}))}
+  }
+  const eng={};Object.values(S.eng||{}).forEach(k=>{if(k)eng[k]=(eng[k]||0)+1});
+  if(Object.keys(eng).length){h2('Engagements (anonymes)');Object.entries(eng).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>txt(v+' × '+titre(+k)))}
+  // tableau de décryptage complet
+  const table=(t,liste,fin)=>{h2(t);const tete=()=>{need(14);p.text(MX,y,'Carte',{size:8,f:'b'});p.text(MX+CW-150,y,'Effet estimé',{size:8,f:'b'});y=p.text(MX+CW-70,y,fin[0],{size:8,f:'b'})+2};tete();
+    [...new Map(liste.map(d=>[d[0],d])).values()].sort((a,b)=>b[4]-a[4]).forEach(d=>{const L=p.wrap(d[1],CW-165,8,'r'),h=L.length*10.5+3;if(y+h>808){page();tete()}
+      p.text(MX,y,d[1],{size:8,w:CW-165,lh:10.5});p.text(MX+CW-150,y,'~ '+n2(d[4])+' t',{size:8});p.text(MX+CW-70,y,fin[1](d),{size:8});y+=h;p.line(MX,y-9,MX+CW,y-9,{c:'#d8c79c',lw:.4})})};
+  table('Décryptage : actions individuelles',allInd(),['Jouée par',d=>(act.length?Math.round(act.filter(s=>played(s).has(d[0])).length/act.length*100):0)+' %']);
+  table('Décryptage : mesures collectives',allCol(),['Adoptée',d=>ad.some(x=>x.id===d[0])?'oui':'non']);
+  txt('Ordres de grandeur estimés pour ce jeu, pour une personne moyenne. L’effet réel d’une mesure collective dépend aussi de l’adhésion sociale. Un effet nul correspond à une carte qui agit autrement (influence, budget, adhésion).',{size:7.5,c:GR});
+  h2('Élève par élève');
+  [...all].sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{
+    need(50);y+=4;const d=tot((s.h||[])[0]||s.c0||s.c);
+    txt(s.name+' : '+n1(d)+' t > '+n1(s.fp)+' t'+(s.auto?' · pilotage automatique':'')+(s.clone?' · clone de '+s.clone:'')+(s.bh?' · bonus d’influence : '+s.bh:''),{size:10,f:'b'});
+    (s.pl||[]).forEach(q=>txt('Tour '+q.r+(q.a?' (pilotage automatique)':' : '+(q.c.map(titre).join(' ; ')||'aucune carte')+' ('+q.sp+' / '+q.av+' cœurs)'),{ind:10,size:8.5}));
+  });
+  return p.out();
 }
 function next(){view=0;
   const ids=Object.keys(S.st),D={...(DECKS[S.round]||{}),ind:indOf(S.round)};
@@ -556,7 +628,7 @@ function T(){
   const label={resume:'Reprendre la partie',lobby:'Présenter les règles',tuto:'Commencer les choix individuels',ind:'Clore les choix individuels',pres:'Passer au débat',col:'Terminer le débat',bilan:'Tour suivant',fin:'Partie terminée'}[ph];
   const url=location.href.split('#')[0].split('?')[0];
   const nxl=`<button id="nx" class="bigbtn" ${ph==='fin'||(ph==='lobby'&&!ids.length)?'disabled':''}>${label}</button>`,
-    stk=(ph!=='lobby'||ids.length?'<button class="alt" id="ex">Exporter</button>':'<button class="alt" id="im">Reprendre une partie</button><input type="file" id="imp" accept=".json" hidden>')+'<button class="alt" id="rs">Nouvelle partie</button>';
+    stk=(ph!=='lobby'||ids.length?'<button class="alt" id="ex">Exporter</button>'+((S.hist||[]).length?'<button class="alt" id="pp">PDF de la séance</button>':''):'<button class="alt" id="im">Reprendre une partie</button><input type="file" id="imp" accept=".json" hidden>')+'<button class="alt" id="rs">Nouvelle partie</button>';
   const bnb=['ind','pres','col','bilan'].includes(ph)?'<button id="bn" class="bonusbtn">⭐ Bonus d’influence</button>':'';
   const bar=`<div class="bar hero"><div class="room"><button id="join" class="joinbtn" title="Afficher le QR code et les élèves connectés"><b>${S.room}</b><span>Rejoindre la partie</span></button>${(ph==='lobby'||ph==='resume')?' <button class="alt" id="nr" title="Nouveau code">↻</button>':''}</div><h1 class="ttl">Ensemble, changeons le futur</h1><div class="hb">${bnb}${ph==='col'&&leader()?`<button id="vd" class="valbtn">Valider « ${esc(find(cols(S),leader())[1])} »</button>`:''}${nxl}<div class="stk">${stk}</div></div></div>`;
   const PL={lobby:'En attente des élèves',tuto:'Règles du jeu',resume:'Reprise de la partie',ind:'Choix individuels',pres:'Présentation des cartes',col:'Débat collectif',bilan:'Bilan du tour',fin:'Bilan final'};
@@ -582,12 +654,14 @@ function T(){
   const modal=vc?`<div class="modal"><div class="imgw">${back(view)}</div><div class="side"><h2>${esc(vc[1])}</h2><p>${esc(vc[2])}</p><p><b>${eu(vc[3])}</b></p>${vc[7]?`<p>🔒 ${esc(vc[7])}</p>`:''}${lkm(vc,S)}${ph==='col'&&okc(vc,S)?'<p><button id="mv">Valider cette carte</button></p>':''}<p><button class="alt" id="mc" style="color:#fff">Fermer</button></p></div></div>`:'';
   const bnm=bnOpen?`<div class="modal"><div class="side" style="max-width:560px;margin:auto"><h2>⭐ Bonus d’influence</h2><p>Clique sur les élèves qui ont bien argumenté : ils gagnent <b>+1 ♥</b> pour leurs prochains choix.</p><p>${ids.filter(i=>!S.st[i].auto).map(i=>`<button class="${bnSel.includes(i)?'':'alt'}" data-bn="${i}" style="margin:3px;${bnSel.includes(i)?'':'color:var(--fg)'}">${esc(S.st[i].name)}</button>`).join('')}</p><p><button id="bnv">Valider (${bnSel.length} élève${bnSel.length>1?'s':''})</button> <button class="alt" id="bnc" style="color:var(--fg)">Annuler</button></p></div></div>`:'';
   const done=ph==='col'&&!cols(S).some(x=>okc(x,S))?'<div class="box" style="margin-top:12px"><b>Budget épuisé ou plus aucune carte accessible.</b> Le débat continue : tu peux encore donner des bonus d’influence, puis clique sur « Terminer le débat ».</div>':'';
-  troot.innerHTML=bar+steps+stats+done+main+modal+bnm;
+  troot.innerHTML=bar+steps+stats+done+debrief()+main+modal+bnm;
+  const rv=Q('#rv');if(rv)rv.onclick=()=>{reveal=true;T()};
   Q('#join').onclick=()=>{invOpen=true;inv()};inv();
   const sh=Q('#sh');if(sh){const sc=scene();sh.replaceWith(sc);const k=stageOf(S);[...sc.querySelectorAll('img')].forEach((e,i)=>e.classList.toggle('on',i===k))}
   Q('#nx').onclick=()=>{if(okClose())next()};const bn0=Q('#bn');if(bn0)bn0.onclick=()=>{bnOpen=true;bnSel=[];T()};troot.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{const i=x.dataset.bn;bnSel=bnSel.includes(i)?bnSel.filter(y=>y!==i):[...bnSel,i];T()});const bv0=Q('#bnv');if(bv0)bv0.onclick=giveBonus;const bc0=Q('#bnc');if(bc0)bc0.onclick=()=>{bnOpen=false;T()};const tp0=Q('#tp');if(tp0)tp0.onclick=()=>{S.tuto=Math.max(0,(S.tuto||0)-1);bcast()};const tn0=Q('#tn');if(tn0)tn0.onclick=()=>{S.tuto=Math.min(TUTO.length-1,(S.tuto||0)+1);bcast()};const nr=Q('#nr');if(nr)nr.onclick=changeRoom;troot.querySelectorAll('[data-rel]').forEach(x=>x.onclick=()=>{const o=S.st[x.dataset.rel];if(o&&confirm('Libérer le nom « '+o.name+' » ?')){o.claimed=false;o.on=false;delete o.tok;bcast()}});Q('#rs').onclick=()=>{if(TEST){location.reload();return}if(confirm('Effacer la partie en cours ?')){newGame();bus=mkT();bcast()}};
   const cu=Q('#cu');if(cu)cu.onclick=()=>{const n=prompt('Nom de la carte proposée par la classe ?');if(!n)return;const c=parseFloat((prompt('Coût en Md€ ?','1')||'').replace(',','.')),e=parseFloat((prompt('Effet en tCO2e par personne ?','0.1')||'').replace(',','.'));if(!(c>0)||!(e>=0))return;S.custom.push([1000*S.round+900+S.custom.length,n,'Carte proposée par la classe',c,e,0]);bcast()};
   const vd=Q('#vd');if(vd)vd.onclick=()=>validate(leader());
+  const pp=Q('#pp');if(pp)pp.onclick=async()=>{pp.disabled=true;pp.textContent='Création du PDF…';try{const A=await pdfAssets(stageOf(S));savePDF(profPDF(S,A),'seance-'+S.room+'.pdf')}catch(e){alert('Impossible de créer le PDF : '+e.message)}pp.disabled=false;pp.textContent='PDF de la séance'};
   const ex=Q('#ex');if(ex)ex.onclick=exportGame;
   const im=Q('#im'),imp=Q('#imp');if(im){im.onclick=()=>imp.click();imp.onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{try{importGame(JSON.parse(t))}catch(x){alert('Fichier non valide.')}})}}
   const du=Q('#dur');if(du)du.onchange=()=>{S.dur=Math.max(30,Math.round(parseFloat(du.value)*60))||120;S.t0=Date.now();bcast()};
@@ -663,12 +737,16 @@ const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="
       body=`<div class="box"><h2>${P.phase==='fin'?'Bilan final':'Bilan du tour '+P.round}</h2><p class="big ${mine.fp<=TARGET?'win':''}">${n1(mine.fp)} t</p><p>${mine.fp<=TARGET?'Tu es sous 2 t !':'Encore '+n1(mine.fp-TARGET)+' t à gagner pour atteindre 2 t.'} · la classe : <b>${n1(P.hist.length?P.hist[P.hist.length-1]:mine.fp)} t</b></p></div>
       <div class="box"><h2>Mon évolution</h2>${stackChart(mi.concat(refCols))}${legend()}${mi.some(x=>x.e)?'<p class="who">Colonnes en pointillés : valeurs estimées (tu étais en pilotage automatique, avec les choix moyens de la classe).</p>':''}</div>
       <div class="box"><h2>L’évolution de la classe</h2>${stackChart(cl.concat(refCols))}${legend()}</div>
-      <div class="box"><h2>Catégorie par catégorie</h2>${catBars([{n:'Moi',col:'#e8604c',v:cur},{n:'Classe',col:'#26403a',v:ca},{n:'France',col:'#b3402f',v:FRC},{n:'Monde',col:'#c99700',v:WLC}])}</div>`+(P.phase==='fin'?`<div class="box"><h2>Mon bilan à emporter</h2><p class="who">Un résumé complet en PDF : mon évolution, l’évolution de la classe, mes choix et les mesures collectives.</p><p><button id="pdf">📄 Télécharger mon bilan (PDF)</button></p></div>`:'')}
+      <div class="box"><h2>Catégorie par catégorie</h2>${catBars([{n:'Moi',col:'#e8604c',v:cur},{n:'Classe',col:'#26403a',v:ca},{n:'France',col:'#b3402f',v:FRC},{n:'Monde',col:'#c99700',v:WLC}])}</div>`+(P.phase==='fin'?engBox()+`<div class="box"><h2>Mon bilan à emporter</h2><p class="who">Un résumé complet en PDF : mon évolution, l’évolution de la classe, mes choix et les mesures collectives.</p><p><button id="pdf">📄 Télécharger mon bilan (PDF)</button></p></div>`:'')}
     const ic=info&&(find(D.ind,info)||find(cols(P),info)),mod=ic?`<div class="modal" data-close="1"><div class="imgw">${back(ic[0])}</div><div class="side"><h2>${esc(ic[1])}</h2><p>${esc(ic[2])}</p>${ic[7]?`<p>🔒 ${esc(ic[7])}</p>`:''}<p><button class="alt" data-close="1" style="color:#fff">Fermer</button></p></div></div>`:'';
     const car0=R('.car'),sl=car0?car0.scrollLeft:0;
     root.innerHTML=head+(['lobby','resume','tuto'].includes(P.phase)?'':`<img class="ban" src="assets/paysage-${stageOf(P)+1}.webp" alt="">`)+`<div style="margin-top:12px">${body}</div>`+mod;
     const car1=R('.car');if(car1)car1.scrollLeft=sl;
     const pb=R('#pdf');if(pb)pb.onclick=async()=>{pb.disabled=true;pb.textContent='Création du PDF…';try{const A=await pdfAssets(stageOf(P));savePDF(bilanPDF(P,me.id,A),'bilan-'+String(P.st[me.id].name||'eleve').replace(/[^\w-]+/g,'_')+'.pdf')}catch(e){alert('Impossible de créer le PDF : '+e.message)}pb.disabled=false;pb.textContent='📄 Télécharger mon bilan (PDF)'};
+  }
+  function engBox(){
+    const mine=P.st[me.id];if(!mine)return'';const cur=(P.eng||{})[me.id]||0,mes=played(mine),l=[...new Map(allInd().map(d=>[d[0],d])).values()].filter(d=>!mes.size||mes.has(d[0]));
+    return`<div class="box"><h2>Et en vrai ?</h2><p class="who">Facultatif et anonyme à l’écran : touche une action que tu penses vraiment faire (touche-la de nouveau pour la retirer).</p>${l.map(d=>`<p><button class="${d[0]===cur?'':'alt'}" data-a="eng" data-id="${d[0]}" style="width:100%${d[0]===cur?'':';color:var(--fg)'}">${d[0]===cur?'✔ ':''}${esc(d[1])}</button></p>`).join('')}</div>`;
   }
   function connect(r){room=r;sb=makeBus(r,onS,onRdy,st=>{if(st!=='SUBSCRIBED')setTimeout(()=>{if(sb&&!sb.ready()){netBad=1;if(!P)St()}},10000);else netBad=0});if(sb.ready())onRdy();St();
     // reconnexion automatique : on redemande l'état tant qu'on ne l'a pas, et on rouvre le canal au retour sur la page
@@ -684,6 +762,7 @@ const HD='<div class="box" style="max-width:460px;margin:20px auto"><img class="
     if(e.target.closest('[data-close]')&&(e.target.dataset.close||e.target.closest('button'))){info=0;St();return}
     const b=e.target.closest('button');if(!b||!me||!sb||b.dataset.off)return;
     if(b.dataset.a==='tut'){tut=Math.min(TUTO.length-1,Math.max(0,tut+ +b.dataset.d));St();return}
+    if(b.dataset.a==='eng'){const id=+b.dataset.id;sb.send({t:'eng',id:me.id,card:(P.eng||{})[me.id]===id?0:id});return}
     if(b.dataset.a==='info'){info=+b.dataset.id;St();return}
     if(b.dataset.a==='tog'){const id=+b.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];St()}
     if(b.dataset.a==='vote'){const id=+b.dataset.id,mv=(P.st[me.id]||{}).votes||[];let n=mv.includes(id)?mv.filter(x=>x!==id):[...mv,id];if(P.vpe===1&&n.length>1)n=[id];if(n.length>P.vpe)return;sb.send({t:'vote',id:me.id,cards:n})}
